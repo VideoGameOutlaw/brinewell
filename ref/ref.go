@@ -365,7 +365,7 @@ func quantile(q float64, vs []float64) float64 {
 		return math.Inf(1)
 	}
 	s := append([]float64(nil), vs...)
-	sort.Float64s(s) // NaN first
+	sort.Float64s(s)                       // NaN first
 	rank := float64(q * float64(len(s)-1)) // rounded here so arm64 cannot fuse it into a later subtraction
 	i := int(rank)
 	j := min(i+1, len(s)-1)
