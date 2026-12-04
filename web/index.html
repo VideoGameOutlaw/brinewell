@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brinewell: a time-series database in your browser</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <canvas id="marsh" aria-hidden="true"></canvas>
+  <div class="masthead">
+    <h1>Brinewell</h1>
+    <p>A time-series database written in Go, running here as WebAssembly. Four hours of synthetic scrapes were written through its log, head block and compactor when this page loaded. Ask it something in PromQL.</p>
+  </div>
+</header>
+<main>
+  <section aria-labelledby="q-title">
+    <h2 id="q-title">Query</h2>
+    <form id="qform">
+      <label for="expr">PromQL expression</label>
+      <textarea id="expr" rows="2" spellcheck="false">sum by (job) (rate(requests_total[5m]))</textarea>
+      <div class="row">
+        <label for="range">Range</label>
+        <select id="range"><option value="3600000">1 hour</option><option value="7200000">2 hours</option><option value="14400000" selected>4 hours</option></select>
+        <label for="step">Step</label>
+        <select id="step"><option value="15000">15 s</option><option value="60000" selected>1 min</option><option value="300000">5 min</option></select>
+        <button type="submit">Run query</button>
+      </div>
+      <div class="examples" role="group" aria-label="Example queries">
+        <button type="button" data-q="sum by (job) (rate(requests_total[5m]))">Request rate</button>
+        <button type="button" data-q="histogram_quantile(0.9, sum by (le, job) (rate(latency_bucket[5m])))">p90 latency</button>
+        <button type="button" data-q="topk(2, max_over_time(temperature[10m]))">Hottest two</button>
+        <button type="button" data-q="temperature > on (job, inst) group_left avg by (job) (temperature)">Above job mean</button>
+      </div>
+    </form>
+    <p id="status" role="status">Loading the engine…</p>
+    <canvas id="chart" role="img" aria-label="Query result chart"></canvas>
+    <div class="tablewrap"><table id="table" aria-label="Latest values"><thead><tr><th>Series</th><th>Last value</th><th>Points</th></tr></thead><tbody></tbody></table></div>
+  </section>
+  <section aria-labelledby="g-title">
+    <h2 id="g-title">How a chunk is encoded</h2>
+    <p>Each series is stored in chunks compressed with the Gorilla scheme: the first timestamp and value raw, then each timestamp as the change in its gap to the previous one, and each value as the XOR with the previous value, keeping only the bits that differ. Pick a series to see the actual bit stream.</p>
+    <div class="row">
+      <label for="series">Series</label>
+      <select id="series"></select>
+      <label for="count">Samples</label>
+      <select id="count"><option>8</option><option selected>24</option><option>120</option></select>
+    </div>
+    <p id="ratio" role="status"></p>
+    <div id="legend" aria-hidden="true"><span class="k-t0">first time</span><span class="k-v0">first value</span><span class="k-dod">time Δ of Δ</span><span class="k-xor">value XOR</span></div>
+    <div id="bits" aria-label="Bit stream"></div>
+    <p id="field" aria-live="polite">Hover or tap a field to decode it.</p>
+  </section>
+</main>
+<footer><p>Brinewell is an experiment, MIT licensed. Not distributed, no authentication.</p></footer>
+<script src="wasm_exec.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
