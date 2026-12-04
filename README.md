@@ -107,6 +107,7 @@ Other numbers: full `go test ./...` 19 s; fuzzing for 15 s per target without fa
 
 ## Limitations
 
+- Floating-point results are the same on amd64 and arm64: wherever a product feeds an addition or subtraction (variance, quantile interpolation), it is rounded with an explicit `float64()` conversion, which the Go spec defines as blocking fused multiply-add. CI runs the differential tests on both architectures.
 - Single node, single process, no replication, no authentication, no TLS. Do not expose the server to a network you do not trust.
 - Out-of-order samples are rejected; samples older than the newest block cannot be written.
 - Blocks are read fully into memory when opened (no mmap, no chunk cache), and the head checkpoint rewrites the whole head into the log at every cut. This keeps the code simple and limits the data size to what fits in memory.

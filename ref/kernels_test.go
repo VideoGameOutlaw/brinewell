@@ -306,11 +306,11 @@ func iQuantile(q float64, vals []float64) float64 {
 		return v[i] < v[j]
 	})
 	n := float64(len(v))
-	rank := q * (n - 1)
+	rank := float64(q * (n - 1)) // rounded here so arm64 cannot fuse it into a later subtraction
 	lo := math.Max(0, math.Floor(rank))
 	hi := math.Min(n-1, lo+1)
 	w := rank - math.Floor(rank)
-	return v[int(lo)]*(1-w) + v[int(hi)]*w
+	return float64(v[int(lo)]*(1-w)) + float64(v[int(hi)]*w)
 }
 
 func iAggregate(a *promql.Aggregate, in promql.Vector, param float64) (promql.Vector, error) {
@@ -450,7 +450,7 @@ func iBucketQuantile(q float64, bs []iBucket) float64 {
 	if obs == 0 {
 		return math.NaN()
 	}
-	rank := q * obs
+	rank := float64(q * obs)
 	// Binary search as in Prometheus (sort.Search), which matters when a
 	// NaN count breaks monotonicity.
 	b, hi := 0, len(bs)-1
@@ -474,7 +474,7 @@ func iBucketQuantile(q float64, bs []iBucket) float64 {
 		count -= bs[b-1].count
 		rank -= bs[b-1].count
 	}
-	return start + (end-start)*(rank/count)
+	return start + float64((end-start)*(rank/count))
 }
 
 func iHistogramQuantile(q float64, in promql.Vector) (promql.Vector, error) {

@@ -64,7 +64,7 @@ func RangeFunc(name string, pts []storage.Sample, start, end int64, param float6
 		variance := 0.0
 		for _, p := range pts {
 			d := p.V - mean
-			variance += d * d
+			variance += float64(d * d) // the conversion stops arm64 from fusing this into an FMA
 		}
 		variance /= float64(len(pts))
 		if name == "stddev_over_time" {

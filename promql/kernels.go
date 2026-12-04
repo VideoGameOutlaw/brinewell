@@ -229,11 +229,11 @@ func Quantile(q float64, values []float64) float64 {
 	}
 	sort.Float64s(values)
 	n := float64(len(values))
-	rank := q * (n - 1)
+	rank := float64(q * (n - 1)) // rounded here so arm64 cannot fuse it into a later subtraction
 	lower := math.Max(0, math.Floor(rank))
 	upper := math.Min(n-1, lower+1)
 	weight := rank - math.Floor(rank)
-	return values[int(lower)]*(1-weight) + values[int(upper)]*weight
+	return float64(values[int(lower)]*(1-weight)) + float64(values[int(upper)]*weight) // float64() blocks FMA fusion on arm64
 }
 
 // maxInt64Float is the largest float64 that converts to int64 exactly.
@@ -460,7 +460,7 @@ func bucketQuantile(q float64, buckets []bucket) float64 {
 	if observations == 0 {
 		return math.NaN()
 	}
-	rank := q * observations
+	rank := float64(q * observations) // rounded here so arm64 cannot fuse it into a later subtraction
 	b := sort.Search(len(buckets)-1, func(i int) bool { return buckets[i].count >= rank })
 	if b == len(buckets)-1 {
 		return buckets[len(buckets)-2].upper
@@ -474,5 +474,5 @@ func bucketQuantile(q float64, buckets []bucket) float64 {
 		count -= buckets[b-1].count
 		rank -= buckets[b-1].count
 	}
-	return start + (end-start)*(rank/count)
+	return start + float64((end-start)*(rank/count)) // float64() blocks FMA fusion on arm64
 }

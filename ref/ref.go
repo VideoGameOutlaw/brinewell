@@ -366,11 +366,11 @@ func quantile(q float64, vs []float64) float64 {
 	}
 	s := append([]float64(nil), vs...)
 	sort.Float64s(s) // NaN first
-	rank := q * float64(len(s)-1)
+	rank := float64(q * float64(len(s)-1)) // rounded here so arm64 cannot fuse it into a later subtraction
 	i := int(rank)
 	j := min(i+1, len(s)-1)
 	w := rank - float64(i)
-	return s[i]*(1-w) + s[j]*w
+	return float64(s[i]*(1-w)) + float64(s[j]*w) // float64() blocks FMA fusion on arm64
 }
 
 func sum(vs []float64) float64 {
