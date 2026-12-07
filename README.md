@@ -46,7 +46,7 @@ printf 'http_requests_total{job="api"} 42\n' | curl --data-binary @- http://127.
 curl -H 'Content-Type: application/json' --data '{"timeseries":[{"labels":{"__name__":"up","job":"api"},"samples":[[1700000000000,1]]}]}' \
   http://127.0.0.1:9090/api/v1/write/json
 
-curl 'http://127.0.0.1:9090/api/v1/query?query=sum(rate(http_requests_total[5m]))'
+curl -g 'http://127.0.0.1:9090/api/v1/query?query=sum(rate(http_requests_total[5m]))'   # -g: keep curl from reading [5m] as a URL range
 curl 'http://127.0.0.1:9090/api/v1/query_range?query=up&start=1700000000&end=1700003600&step=60'
 
 ./brinewell bench -series 200 -hours 6          # the numbers below
